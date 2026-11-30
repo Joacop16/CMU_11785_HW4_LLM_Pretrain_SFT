@@ -1,0 +1,42 @@
+2026-11-30 11:42:28,017 INFO    MainThread:3832585 [wandb_setup.py:_flush():80] Current SDK version is 0.23.1
+2026-11-30 11:42:28,017 INFO    MainThread:3832585 [wandb_setup.py:_flush():80] Configure stats pid to 3832585
+2026-11-30 11:42:28,017 INFO    MainThread:3832585 [wandb_setup.py:_flush():80] Loading settings from /ihome/jmendoza-arenas/jop204/.config/wandb/settings
+2026-11-30 11:42:28,017 INFO    MainThread:3832585 [wandb_setup.py:_flush():80] Loading settings from /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/wandb/settings
+2026-11-30 11:42:28,017 INFO    MainThread:3832585 [wandb_setup.py:_flush():80] Loading settings from environment variables
+2026-11-30 11:42:28,017 INFO    MainThread:3832585 [wandb_init.py:setup_run_log_directory():714] Logging user logs to /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/wandb/run-20261130_114228-d8n7e0of/logs/debug.log
+2026-11-30 11:42:28,017 INFO    MainThread:3832585 [wandb_init.py:setup_run_log_directory():715] Logging internal logs to /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/wandb/run-20261130_114228-d8n7e0of/logs/debug-internal.log
+2026-11-30 11:42:28,017 INFO    MainThread:3832585 [wandb_init.py:monkeypatch_ipython():633] configuring jupyter hooks <wandb.sdk.wandb_init._WandbInit object at 0x7fb54520a900>
+2026-11-30 11:42:28,018 INFO    MainThread:3832585 [wandb_init.py:init():841] calling init triggers
+2026-11-30 11:42:28,018 INFO    MainThread:3832585 [wandb_init.py:init():846] wandb.init called with sweep_config: {}
+config: {'Name': 'hw4p1-mini', 'data': {'root': '/ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/hw4p1-data', 'train_partition': 'mini_train', 'val_partition': 'mini_val', 'test_partition': 'mini_val', 'context_length': 128, 'stride': 128, 'batch_size': 32, 'max_train_windows_per_epoch': None, 'num_workers': 2}, 'model': {'num_layers': 2, 'd_model': 128, 'num_heads': 4, 'num_kv_heads': 2, 'd_ff': 512, 'dropout': 0.1, 'layer_drop_rate': 0.0, 'weight_tying': True, 'use_rope': True, 'rope_base': 10000.0}, 'training': {'epochs': 2, 'gradient_accumulation_steps': 1, 'seed': 11785, 'label_smoothing': 0.0, 'use_wandb': True, 'wandb_project': 'HW4P1', 'wandb_entity': '', 'wandb_run_id': 'none', 'wandb_log_checkpoints': True}, 'optimizer': {'name': 'adamw', 'lr': 0.0005, 'weight_decay': 0.01, 'param_groups': [], 'layer_decay': {'enabled': False, 'decay_rate': 0.75}, 'sgd': {'momentum': 0.9, 'nesterov': True, 'dampening': 0}, 'adam': {'betas': [0.9, 0.999], 'eps': 1e-08, 'amsgrad': False}, 'adamw': {'betas': [0.9, 0.95], 'eps': 1e-08, 'amsgrad': False}}, 'scheduler': {'name': 'cosine', 'reduce_lr': {'mode': 'min', 'factor': 0.1, 'patience': 2, 'threshold': 0.0001, 'threshold_mode': 'rel', 'cooldown': 0, 'min_lr': 1e-07, 'eps': 1e-08}, 'cosine': {'T_max': 2, 'eta_min': 1e-05, 'last_epoch': -1}, 'cosine_warm': {'T_0': 2, 'T_mult': 2, 'eta_min': 1e-05, 'last_epoch': -1}, 'warmup': {'enabled': False, 'type': 'linear', 'epochs': 1, 'start_factor': 0.1, 'end_factor': 1.0}}, '_wandb': {}}
+2026-11-30 11:42:28,018 INFO    MainThread:3832585 [wandb_init.py:init():889] starting backend
+2026-11-30 11:42:29,995 INFO    MainThread:3832585 [wandb_init.py:init():892] sending inform_init request
+2026-11-30 11:42:30,209 INFO    MainThread:3832585 [wandb_init.py:init():900] backend started and connected
+2026-11-30 11:42:30,213 INFO    MainThread:3832585 [wandb_run.py:_label_probe_notebook():1334] probe notebook
+2026-11-30 11:42:30,217 INFO    MainThread:3832585 [wandb_init.py:init():970] updated telemetry
+2026-11-30 11:42:31,545 INFO    MainThread:3832585 [wandb_init.py:init():994] communicating run to backend with 90.0 second timeout
+2026-11-30 11:42:32,023 INFO    MainThread:3832585 [wandb_init.py:init():1041] starting run threads in backend
+2026-11-30 11:42:35,630 INFO    MainThread:3832585 [wandb_run.py:_console_start():2521] atexit reg
+2026-11-30 11:42:35,631 INFO    MainThread:3832585 [wandb_run.py:_redirect():2369] redirect: wrap_raw
+2026-11-30 11:42:35,631 INFO    MainThread:3832585 [wandb_run.py:_redirect():2438] Wrapping output streams.
+2026-11-30 11:42:35,631 INFO    MainThread:3832585 [wandb_run.py:_redirect():2461] Redirects installed.
+2026-11-30 11:42:35,676 INFO    MainThread:3832585 [wandb_init.py:init():1081] run started, returning control to user process
+2026-11-30 11:42:39,558 INFO    MainThread:3832585 [wandb_init.py:_post_run_cell_hook():603] [no run ID] resuming backend
+2026-11-30 11:42:40,749 INFO    MainThread:3832585 [jupyter.py:save_ipynb():359] [no run ID] not saving jupyter notebook
+2026-11-30 11:42:40,750 INFO    MainThread:3832585 [wandb_init.py:_pre_run_cell_hook():592] [no run ID] pausing backend
+2026-11-30 11:42:40,750 INFO    MainThread:3832585 [wandb_init.py:_post_run_cell_hook():603] [no run ID] resuming backend
+2026-11-30 11:42:43,583 INFO    MainThread:3832585 [jupyter.py:save_ipynb():359] [no run ID] not saving jupyter notebook
+2026-11-30 11:42:43,584 INFO    MainThread:3832585 [wandb_init.py:_pre_run_cell_hook():592] [no run ID] pausing backend
+2026-11-30 11:43:53,424 INFO    MainThread:3832585 [wandb_init.py:_post_run_cell_hook():603] [no run ID] resuming backend
+2026-11-30 11:43:53,428 INFO    MainThread:3832585 [jupyter.py:save_ipynb():359] [no run ID] not saving jupyter notebook
+2026-11-30 11:43:53,428 INFO    MainThread:3832585 [wandb_init.py:_pre_run_cell_hook():592] [no run ID] pausing backend
+2026-11-30 11:43:57,223 INFO    MainThread:3832585 [wandb_init.py:_post_run_cell_hook():603] [no run ID] resuming backend
+2026-11-30 11:43:57,229 INFO    MainThread:3832585 [jupyter.py:save_ipynb():359] [no run ID] not saving jupyter notebook
+2026-11-30 11:43:57,229 INFO    MainThread:3832585 [wandb_init.py:_pre_run_cell_hook():592] [no run ID] pausing backend
+2026-11-30 11:43:57,230 INFO    MainThread:3832585 [wandb_init.py:_post_run_cell_hook():603] [no run ID] resuming backend
+2026-11-30 11:44:36,609 INFO    MainThread:3832585 [jupyter.py:save_ipynb():359] [no run ID] not saving jupyter notebook
+2026-11-30 11:44:36,609 INFO    MainThread:3832585 [wandb_init.py:_pre_run_cell_hook():592] [no run ID] pausing backend
+2026-11-30 11:44:39,652 INFO    MainThread:3832585 [wandb_init.py:_post_run_cell_hook():603] [no run ID] resuming backend
+2026-11-30 11:44:40,690 INFO    MainThread:3832585 [jupyter.py:save_ipynb():359] [no run ID] not saving jupyter notebook
+2026-11-30 11:44:40,690 INFO    MainThread:3832585 [wandb_init.py:_pre_run_cell_hook():592] [no run ID] pausing backend
+2026-11-30 11:44:40,691 INFO    MainThread:3832585 [wandb_init.py:_post_run_cell_hook():603] [no run ID] resuming backend

@@ -1,0 +1,82 @@
+Name: hw4p1-mini
+data:
+  root: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/hw4p1-data
+  train_partition: mini_train
+  val_partition: mini_val
+  test_partition: mini_val
+  context_length: 128
+  stride: 128
+  batch_size: 32
+  max_train_windows_per_epoch: null
+  num_workers: 2
+model:
+  num_layers: 2
+  d_model: 128
+  num_heads: 4
+  num_kv_heads: 2
+  d_ff: 512
+  dropout: 0.1
+  layer_drop_rate: 0.0
+  weight_tying: true
+  use_rope: true
+  rope_base: 10000.0
+training:
+  epochs: 2
+  gradient_accumulation_steps: 1
+  seed: 11785
+  label_smoothing: 0.0
+  use_wandb: true
+  wandb_project: HW4P1
+  wandb_entity: ''
+  wandb_run_id: none
+  wandb_log_checkpoints: true
+optimizer:
+  name: adamw
+  lr: 0.0005
+  weight_decay: 0.01
+  param_groups: []
+  layer_decay:
+    enabled: false
+    decay_rate: 0.75
+  sgd:
+    momentum: 0.9
+    nesterov: true
+    dampening: 0
+  adam:
+    betas:
+    - 0.9
+    - 0.999
+    eps: 1.0e-08
+    amsgrad: false
+  adamw:
+    betas:
+    - 0.9
+    - 0.95
+    eps: 1.0e-08
+    amsgrad: false
+scheduler:
+  name: cosine
+  reduce_lr:
+    mode: min
+    factor: 0.1
+    patience: 2
+    threshold: 0.0001
+    threshold_mode: rel
+    cooldown: 0
+    min_lr: 1.0e-07
+    eps: 1.0e-08
+  cosine:
+    T_max: 2
+    eta_min: 1.0e-05
+    last_epoch: -1
+  cosine_warm:
+    T_0: 2
+    T_mult: 2
+    eta_min: 1.0e-05
+    last_epoch: -1
+  warmup:
+    enabled: false
+    type: linear
+    epochs: 1
+    start_factor: 0.1
+    end_factor: 1.0
