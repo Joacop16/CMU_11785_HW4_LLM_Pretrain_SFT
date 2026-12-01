@@ -29,8 +29,8 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 print("Project root:", PROJECT_ROOT)
 print("Using device:", device)
 
-DATA_ROOT = "/ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/hw4p1-data"
-
+# Path (not str) so DATA_ROOT / partition works in the submission cell
+DATA_ROOT = Path("/ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/hw4p1-data")
 
 # Config
 
@@ -187,6 +187,32 @@ test_metrics, test_generated_results = trainer.evaluate(test_loader)
 print("Evaluation metrics:", test_metrics)
 
 wandb.finish()
+
+# Save the plain values the submission cell needs, so it can run later without retraining
+def _to_json(value):
+    # Tensors / numpy values -> plain lists or numbers; anything else -> string
+    if hasattr(value, "tolist"):
+        return value.tolist()
+    return str(value)
+
+trainer_state = {
+    "device": str(device),
+    "parameter_count": parameter_count,
+    "test_metrics": test_metrics,
+    "test_generated_results": test_generated_results,
+    "training_history": trainer.training_history,
+    "current_epoch": trainer.current_epoch,
+    "global_optimizer_step": trainer.global_optimizer_step,
+    "best_model_path": str(trainer.best_model_path),
+    "expt_root": str(trainer.expt_root),
+    "wandb": {
+        key: getattr(trainer.wandb_run, key, None)
+        for key in ("entity", "project", "id", "name", "url")
+    },
+}
+STATE_PATH = PROJECT_ROOT / "trainer_state.json"
+STATE_PATH.write_text(json.dumps(trainer_state, indent=2, default=_to_json), encoding="utf-8")
+print("Saved trainer state to:", STATE_PATH)
 
 # Submission
 
