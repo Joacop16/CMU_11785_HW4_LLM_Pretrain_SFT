@@ -1,4 +1,4 @@
-crc-interactive -g --partition=jmendoza-arenas --num-nodes=1 --num-cores=5 --time=8:00:00 --mem=64 #CRC
+crc-interactive -g --partition=jmendoza-arenas --num-nodes=1 --num-cores=8 --time=8:00:00 --mem=64 #CRC
 
 module purge                                                # unload anaconda3 and other modules
 module load python/3.12.8                                   # same module the venv was built with
@@ -6,6 +6,8 @@ source /ix1/jmendoza-arenas/jop204/envs/hw4/bin/activate    # activate the venv
 cd /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4   # work from the HW4 folder
 jupyter lab --no-browser --ip=0.0.0.0 --port=8888      # listen on the node's network, not just 127.0.0.1
 
-
-
 ssh -N -L 8888:mems-n0:8888 jop204@h2p.crc.pitt.edu    # local 8888 -> login node -> mems-n0:8888
+
+http://localhost:8888/lab?token=
+
+source /ix1/jmendoza-arenas/jop204/envs/ddpm/bin/activate    # activate the venv
