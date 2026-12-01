@@ -1,28 +1,28 @@
-Name: hw4p1-mini
+Name: Run2
 data:
   root: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/hw4p1-data
-  train_partition: mini_train
-  val_partition: mini_val
-  test_partition: mini_val
-  context_length: 128
-  stride: 128
-  batch_size: 32
-  max_train_windows_per_epoch: null
-  num_workers: 2
+  train_partition: train
+  val_partition: val
+  test_partition: test
+  context_length: 256
+  stride: 256
+  batch_size: 64
+  max_train_windows_per_epoch: 200000
+  num_workers: 1
 model:
-  num_layers: 2
-  d_model: 128
-  num_heads: 4
-  num_kv_heads: 2
-  d_ff: 512
+  num_layers: 6
+  d_model: 512
+  num_heads: 8
+  num_kv_heads: 4
+  d_ff: 2048
   dropout: 0.1
   layer_drop_rate: 0.0
   weight_tying: true
   use_rope: true
   rope_base: 10000.0
 training:
-  epochs: 2
-  gradient_accumulation_steps: 1
+  epochs: 10
+  gradient_accumulation_steps: 2
   seed: 11785
   label_smoothing: 0.0
   use_wandb: true
@@ -66,7 +66,7 @@ scheduler:
     min_lr: 1.0e-07
     eps: 1.0e-08
   cosine:
-    T_max: 2
+    T_max: 10
     eta_min: 1.0e-05
     last_epoch: -1
   cosine_warm:
@@ -75,7 +75,7 @@ scheduler:
     eta_min: 1.0e-05
     last_epoch: -1
   warmup:
-    enabled: false
+    enabled: true
     type: linear
     epochs: 1
     start_factor: 0.1
