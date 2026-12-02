@@ -37,21 +37,37 @@ class SFTDataset(Dataset):
 
     def _make_example(self, prompt, answer):
         """Return shifted input_ids and labels; supervise response and EOS only."""
-        # TODO: Join prompt, response, and EOS. Shift once for next-token prediction.
+        # TODO (SOLVED): Join prompt, response, and EOS. Shift once for next-token prediction.
         # The first response target sits at index len(prompt) - 1.
-        raise NotImplementedError("Complete _make_example")
+        # z = [prompt, response, EOS] as one long tensor
+        tokens = torch.tensor(prompt + answer + [self.tokenizer.eos_id], dtype=torch.long)
+        # Shift once, e.g. tokens [2,3,4,5,1] -> input [2,3,4,5], labels [3,4,5,1] (label[i] = next token after input[i])
+        input_ids = tokens[:-1].clone()
+        # Clone so the -100 masking below doesn't affect input_ids or tokens
+        labels = tokens[1:].clone()
+        # Mask prompt-prediction labels (indices 0..len(prompt)-2) so only response + EOS count
+        labels[:len(prompt) - 1] = -100
+        return {"input_ids": input_ids, "labels": labels}
 
     def __len__(self):
-        # TODO: Return the number of prompt/response pairs.
-        raise NotImplementedError("Complete __len__")
+        # TODO (SOLVED): Return the number of prompt/response pairs.
+        # One stored example per prompt/response pair
+        return len(self.examples)
 
     def __getitem__(self, index):
-        # TODO: Return one example without allowing the caller to alter stored tensors.
-        raise NotImplementedError("Complete __getitem__")
+        # TODO (SOLVED): Return one example without allowing the caller to alter stored tensors.
+        example = self.examples[index]
+        # Clone so in-place edits by the caller never touch stored tensors
+        return {key: value.clone() for key, value in example.items()}
 
     def collate_fn(self, examples):
         """Right-pad inputs with EOS, and labels with -100 (not EOS)."""
         if not examples:
             raise ValueError("Cannot collate an empty batch")
-        # TODO: Pad each field to the longest example in this batch.
-        raise NotImplementedError("Complete collate_fn")
+        # TODO (SOLVED): Pad each field to the longest example in this batch.
+        # Pad inputs with EOS to the longest sequence in the batch -> (B, T)
+        input_ids = pad_sequence([e["input_ids"] for e in examples], batch_first=True,
+                                 padding_value=self.tokenizer.eos_id)
+        # Pad labels with -100 so padding is ignored by cross-entropy -> (B, T)
+        labels = pad_sequence([e["labels"] for e in examples], batch_first=True, padding_value=-100)
+        return {"input_ids": input_ids.long(), "labels": labels.long()}

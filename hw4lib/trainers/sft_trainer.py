@@ -24,8 +24,9 @@ class SFTTrainer(BaseTrainer):
         self.best_metric = -float("inf")  # Higher Kaggle score is better.
         self.amp_enabled = bool(config["training"].get("amp", True)) and torch.device(self.device).type == "cuda"
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp_enabled)
-        # TODO: Use summed cross-entropy, ignoring labels equal to -100.
-        self.criterion = None  # TODO
+        # TODO (SOLVED): Use summed cross-entropy, ignoring labels equal to -100.
+        # Summed CE: L = -sum_t log p(y_t | y_<t), skipping label -100 (prompt/pad).
+        self.criterion = nn.CrossEntropyLoss(ignore_index=-100, reduction="sum")  # TODO (SOLVED)
 
     def _init_experiment(self, run_name, config_file):
         """Provided: use a new output directory, or explicitly resume an existing run."""
@@ -119,14 +120,83 @@ class SFTTrainer(BaseTrainer):
         """
         # Provided: keep this call when implementing the training loop.
         self._bind_model_to_active_wandb()
-        # TODO: Implement one training epoch using the instructions above.
-        raise NotImplementedError("Complete _train_epoch")
+        # TODO (SOLVED): Implement one training epoch using the instructions above.
+        # Validate that the optimizer exists and the dataloader is non-empty.
+        if getattr(self, "optimizer", None) is None or len(dataloader) == 0:
+            raise ValueError("Optimizer must be initialized and dataloader non-empty")
+        # Read and validate the accumulation interval.
+        accumulation = self.config["training"].get("gradient_accumulation_steps", 1)
+        if isinstance(accumulation, bool) or not isinstance(accumulation, int) or accumulation <= 0:
+            raise ValueError("gradient_accumulation_steps must be a positive integer")
+        # Read and validate the gradient-clip norm.
+        clip = float(self.config["training"].get("gradient_clip", 1.0))
+        if not math.isfinite(clip) or clip <= 0:
+            raise ValueError("gradient_clip must be finite and positive")
+
+        scheduler = getattr(self, "scheduler", None)
+        num_batches = len(dataloader)
+        self.model.train()
+        self.optimizer.zero_grad(set_to_none=True)
+        total_loss, total_tokens, cycle_tokens = 0.0, 0, 0  # running sums for logging / normalization
+
+        bar = tqdm(dataloader, desc="SFT train", leave=False)
+        for index, batch in enumerate(bar):
+            inputs, labels, count = self._batch(batch)
+            # Forward pass in mixed precision when enabled.
+            with torch.autocast(device_type=torch.device(self.device).type, enabled=self.amp_enabled):
+                logits, _ = self.model(inputs)  # (B, T, V)
+                # Summed CE over supervised tokens: sum_t -log p(y_t).
+                loss = self.criterion(logits.reshape(-1, logits.size(-1)).float(), labels.reshape(-1))
+            if not torch.isfinite(loss):
+                raise FloatingPointError("Non-finite training loss")
+            # Backprop the summed loss (scaled for AMP); normalized by tokens later.
+            self.scaler.scale(loss).backward()
+            total_loss += loss.item()
+            total_tokens += count
+            cycle_tokens += count
+
+            at_boundary = (index + 1) % accumulation == 0
+            at_final_batch = (index + 1) == num_batches
+            if at_boundary or at_final_batch:
+                # Undo AMP scaling so grads are true values before dividing/clipping.
+                self.scaler.unscale_(self.optimizer)
+                # Mean gradient per supervised token: g = (1/C) * sum_t grad(l_t).
+                for parameter in self.model.parameters():
+                    if parameter.grad is not None:
+                        parameter.grad.div_(cycle_tokens)
+                # Clip global grad norm: g <- g * min(1, clip / ||g||).
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), clip)
+                # Step through the scaler; a skipped step lowers the scale.
+                old_scale = self.scaler.get_scale()
+                self.scaler.step(self.optimizer)
+                self.scaler.update()
+                step_ran = self.scaler.get_scale() >= old_scale
+                if step_ran:
+                    self.global_optimizer_step += 1
+                    if scheduler is not None:
+                        scheduler.step()  # advance LR only on a real optimizer step
+                self.optimizer.zero_grad(set_to_none=True)
+                cycle_tokens = 0
+            # Show running response CE = total NLL / total tokens.
+            bar.set_postfix(response_ce=total_loss / total_tokens)
+        return self._metrics(total_loss, total_tokens), {}
 
     @torch.inference_mode()
     def _validate_epoch(self, dataloader):
         """Compute response CE from total NLL / total supervised tokens."""
-        # TODO: Evaluate without gradients; exclude prompt and padding targets.
-        raise NotImplementedError("Complete _validate_epoch")
+        # TODO (SOLVED): Evaluate without gradients; exclude prompt and padding targets.
+        self.model.eval()
+        total_loss, total_tokens = 0.0, 0  # running NLL sum and token count
+        for batch in tqdm(dataloader, desc="SFT val", leave=False):
+            inputs, labels, count = self._batch(batch)
+            with torch.autocast(device_type=torch.device(self.device).type, enabled=self.amp_enabled):
+                logits, _ = self.model(inputs)  # (B, T, V)
+            # Summed CE; -100 labels (prompt/pad) are ignored by the criterion.
+            loss = self.criterion(logits.reshape(-1, logits.size(-1)).float(), labels.reshape(-1))
+            total_loss += loss.item()
+            total_tokens += count
+        # CE = total NLL / total tokens; PPL = exp(CE).
+        return self._metrics(total_loss, total_tokens)
 
     @torch.inference_mode()
     def generate(self, records):
@@ -135,8 +205,37 @@ class SFTTrainer(BaseTrainer):
         Do not append references to prompts. Decode one unpadded prompt at a time.
         Limit total context and stop at generated EOS, excluding prompt text.
         """
-        # TODO: Use SequenceGenerator and the model's score/score_cached methods.
-        raise NotImplementedError("Complete generate")
+        # TODO (SOLVED): Use SequenceGenerator and the model's score/score_cached methods.
+        self.model.eval()
+        # Generation budget (new tokens), default 128.
+        budget = self.config.get("generation", {}).get("max_new_tokens", 128)
+        if isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
+            raise ValueError("max_new_tokens must be a positive integer")
+        predictions = []
+        for record in tqdm(records, desc="SFT generate", leave=False):
+            # Prompt comes from triples only; references are never appended.
+            prompt_ids = self.tokenizer.encode(format_webnlg_prompt(record["triples"]))
+            if len(prompt_ids) == 0 or len(prompt_ids) >= self.model.max_len:
+                raise ValueError("Prompt is empty or does not fit in the model context")
+            prompt = torch.tensor([prompt_ids], device=self.device)  # (1, L_prompt)
+            # L_gen = min(L_max, L_prompt + L_new).
+            max_length = min(self.model.max_len, len(prompt_ids) + budget)
+            # KV cache is only used with RoPE models.
+            cached_fn = self.model.score_cached if getattr(self.model, "use_rope", False) else None
+            decoder = SequenceGenerator(
+                score_fn=self.model.score,
+                tokenizer=self.tokenizer,
+                max_length=max_length,
+                device=self.device,
+                cache_score_fn=cached_fn,
+            )
+            sequences, _ = decoder.generate_greedy(prompt)
+            # Cut off anything after the first generated EOS.
+            sequence = decoder.post_process_sequence(sequences[0], self.tokenizer, start_index=len(prompt_ids))
+            # Keep only generated tokens (drop the prompt prefix).
+            generated = sequence[len(prompt_ids):]
+            predictions.append(self.tokenizer.decode(generated.tolist(), skip_special_tokens=True))
+        return predictions
 
     def evaluate(self, dataloader, records=None):
         """Provided: combine teacher-forced response loss with generated-text metrics."""
@@ -154,5 +253,45 @@ class SFTTrainer(BaseTrainer):
         Save last.pth for resuming the next epoch and best.pth for prediction.
         Log token loss and generation scores as different quantities.
         """
-        # TODO: Run training/evaluation, update best Kaggle score, log, and save checkpoints.
-        raise NotImplementedError("Complete train")
+        # TODO (SOLVED): Run training/evaluation, update best Kaggle score, log, and save checkpoints.
+        if not dev_records:
+            raise ValueError("dev_records must be non-empty")
+        epochs = self.config["training"]["epochs"]
+        # Keep a per-epoch history (also stored inside checkpoints).
+        if not hasattr(self, "training_history"):
+            self.training_history = []
+
+        for epoch in range(self.current_epoch, epochs):
+            # Reshuffle deterministically per epoch if the sampler supports it.
+            sampler = getattr(train_dataloader, "sampler", None)
+            if hasattr(sampler, "set_epoch"):
+                sampler.set_epoch(epoch)
+
+            train_metrics, _ = self._train_epoch(train_dataloader)
+            dev_metrics = self.evaluate(val_dataloader, dev_records)
+
+            # Kaggle score S_dev = (BLEU + ROUGE-L) / 2 picks the best checkpoint.
+            improved = dev_metrics["kaggle_score"] > self.best_metric
+            if improved:
+                self.best_metric = dev_metrics["kaggle_score"]
+
+            # Log token-level loss and generation scores as separate quantities.
+            entry = {"epoch": epoch + 1, "train": train_metrics, "dev": dev_metrics,
+                     "best_metric": self.best_metric, "improved": improved}
+            self.training_history.append(entry)
+            if self.use_wandb:
+                payload = {f"train/{k}": v for k, v in train_metrics.items()}
+                payload.update({f"dev/{k}": v for k, v in dev_metrics.items()})
+                self.wandb_run.log(payload, step=epoch + 1)
+            print(f"Epoch {epoch + 1}/{epochs} | train CE {train_metrics['response_ce']:.4f} "
+                  f"| dev CE {dev_metrics['response_ce']:.4f} "
+                  f"| dev Kaggle {dev_metrics['kaggle_score']:.2f}")
+
+            # Advance the epoch counter before saving so resume starts at the next epoch.
+            self.current_epoch = epoch + 1
+            if improved:
+                self.save_checkpoint("best.pth")
+            self.save_checkpoint("last.pth")
+            # Write history every epoch so it survives interruptions.
+            (self.expt_root / "history.json").write_text(
+                json.dumps(self.training_history, indent=2, default=str))

@@ -22,13 +22,28 @@ class LoRALinear(nn.Module):
             raise ValueError("Require positive alpha and 0 <= dropout < 1")
         self.base, self.rank, self.alpha = base, rank, float(alpha)
         self.dropout = nn.Dropout(dropout)
-        # TODO: Create trainable A and B on the base weight's device and dtype.
+        # TODO (SOLVED): Create trainable A and B on the base weight's device and dtype.
         # Initialize A, zero B, and freeze the original projection.
-        raise NotImplementedError("Complete LoRALinear.__init__")
+        # A: (r, d_in), created with the base weight's factory so device/dtype match
+        self.lora_A = nn.Parameter(base.weight.new_empty(rank, base.in_features))
+        # B: (d_out, r), all zeros so that Delta W = B A = 0 at the start
+        self.lora_B = nn.Parameter(base.weight.new_zeros(base.out_features, rank))
+        # A gets Kaiming-uniform init (random), B stays zero -> gradients can still flow
+        nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+        # Freeze W0 (and its bias, if any)
+        for p in self.base.parameters():
+            p.requires_grad_(False)
 
     def forward(self, x):
-        # TODO: Add the scaled low-rank update to the original linear output.
-        raise NotImplementedError("Complete LoRALinear.forward")
+        # TODO (SOLVED): Add the scaled low-rank update to the original linear output.
+        # Frozen branch: y0 = x W0^T + b
+        base_out = self.base(x)
+        # Down-project to rank r: z = Dropout(x) A^T, shape (..., r)
+        low_rank = F.linear(self.dropout(x), self.lora_A)
+        # Up-project to d_out: delta = z B^T, shape (..., d_out)
+        update = F.linear(low_rank, self.lora_B)
+        # y = y0 + (alpha / r) * delta
+        return base_out + (self.alpha / self.rank) * update
 
 
 def inject_lora(model, *, rank, alpha, dropout, targets=("q_proj", "v_proj")):
@@ -38,9 +53,34 @@ def inject_lora(model, *, rank, alpha, dropout, targets=("q_proj", "v_proj")):
     """
     if any(isinstance(m, LoRALinear) for m in model.modules()):
         raise ValueError("LoRA is already installed")
-    # TODO: Find nn.Linear leaves whose names match targets; reject any unmatched target.
+    # TODO (SOLVED): Find nn.Linear leaves whose names match targets; reject any unmatched target.
     # Build replacements before modifying the model. Freeze base parameters.
-    raise NotImplementedError("Complete inject_lora")
+    # targets must be a non-empty sequence of non-empty strings (not a bare string)
+    if isinstance(targets, str) or not targets or any(
+            not isinstance(t, str) or not t for t in targets):
+        raise ValueError("targets must be a nonempty sequence of projection names")
+    # Collect nn.Linear modules whose last path component is a requested target
+    matches = [(name, module) for name, module in model.named_modules()
+               if isinstance(module, nn.Linear) and name.split(".")[-1] in targets]
+    # Every requested target must match at least one layer
+    missing = set(targets) - {name.split(".")[-1] for name, _ in matches}
+    if missing:
+        raise ValueError(f"No linear projections found for targets: {sorted(missing)}")
+    # Build all LoRA wrappers first so a failure leaves the model untouched
+    replacements = [(name, LoRALinear(module, rank, alpha, dropout))
+                    for name, module in matches]
+    # Freeze every parameter currently in the model (wrappers are not attached yet)
+    for p in model.parameters():
+        p.requires_grad_(False)
+    # Swap each original Linear for its LoRA wrapper
+    for name, replacement in replacements:
+        parent_path, _, leaf = name.rpartition(".")
+        parent = model.get_submodule(parent_path) if parent_path else model
+        setattr(parent, leaf, replacement)
+        # Only the adapter matrices A and B are trainable
+        replacement.lora_A.requires_grad_(True)
+        replacement.lora_B.requires_grad_(True)
+    return [name for name, _ in matches]
 
 
 def _adapter_config(model):

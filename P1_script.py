@@ -34,7 +34,7 @@ DATA_ROOT = Path("/ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/hw
 
 # Config
 
-CONFIG_PATH = PROJECT_ROOT / "config.yaml"
+CONFIG_PATH = PROJECT_ROOT / "config_P1.yaml"
 with CONFIG_PATH.open("r", encoding="utf-8") as config_file:
     config = yaml.safe_load(config_file)
 
@@ -423,7 +423,7 @@ figure.savefig(evidence_plot_path, dpi=160)
 plt.show()
 plt.close(figure)
 
-shutil.copy2(CONFIG_PATH, EVIDENCE_DIR / "config.yaml")
+shutil.copy2(CONFIG_PATH, EVIDENCE_DIR / "config_P1.yaml")
 shutil.copy2(trainer.expt_root / "model_arch.txt", EVIDENCE_DIR / "model_arch.txt")
 
 evidence_files = sorted(

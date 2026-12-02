@@ -1,0 +1,63 @@
+seed: 11785
+data:
+  raw_dir: data/webnlg_raw
+  prepared_dir: data/webnlg
+  download: true
+  dev_limit: null
+# P1 Run2 (W&B run utfme6w3), best-metric checkpoint
+base_checkpoint: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts/Run2/checkpoints/checkpoint-best-metric-model.pth
+output_dir: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts_p2
+runs:
+  full: {name: webnlg-full-01, resume: false}
+  lora: {name: webnlg-lora-01, resume: false}
+model:                   # copied from P1 config (Run2)
+  num_layers: 6
+  d_model: 512
+  num_heads: 8
+  num_kv_heads: 4
+  d_ff: 2048
+  dropout: 0.1
+  layer_drop_rate: 0.0
+  max_len: 256           # = P1 data.context_length
+  num_classes: 50257     # GPT-2 vocab size
+  weight_tying: true
+  use_rope: true
+  rope_base: 10000.0
+training:
+  epochs: 3
+  batch_size: 4
+  gradient_accumulation_steps: 8
+  gradient_clip: 1.0
+  max_examples_per_epoch: null
+  num_workers: 0
+  amp: true
+  use_wandb: true # Required for P2 submission. Do not change.
+  wandb_project: HW4P2
+  wandb_entity: null
+optimizer:
+  lr: 0.0001
+  betas: [0.9, 0.95]
+  weight_decay: 0.01
+scheduler:
+  name: constant
+  cosine: {T_max: 3, eta_min: 0.00001}
+generation:
+  max_new_tokens: 128
+submission:
+  model: lora
+  test_file: data/test.csv
+  predictions_file: results.csv
+overrides:
+  full:
+    optimizer: {lr: 0.0003}
+    training: {epochs: 8}
+    scheduler: {name: cosine, cosine: {T_max: 8, eta_min: 0.00001}}
+  lora:
+    optimizer: {lr: 0.001}
+    training: {epochs: 10}
+    scheduler: {name: cosine, cosine: {T_max: 10, eta_min: 0.00001}}
+lora:
+  rank: 32
+  alpha: 64
+  dropout: 0.05
+  targets: [q_proj, v_proj]   # add k_proj, o_proj, FFN names after checking the printed list
