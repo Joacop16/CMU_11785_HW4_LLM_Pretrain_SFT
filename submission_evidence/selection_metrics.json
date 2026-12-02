@@ -1,0 +1,13 @@
+{
+  "checkpoint_filename": "checkpoint-best-metric-model.pth",
+  "run_name": "Run2",
+  "schema_version": 1,
+  "selected_epoch": 9,
+  "selection_rule": "minimum validation ce_loss_char",
+  "validation_metrics": {
+    "ce_loss_char": 0.8491556272735037,
+    "ce_loss_token": 3.9044649851528774,
+    "perplexity_char": 2.337671995162964,
+    "perplexity_token": 49.6235237121582
+  }
+}

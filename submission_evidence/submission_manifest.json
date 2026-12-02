@@ -1,0 +1,16 @@
+{
+  "files": {
+    "checkpoint_manifest.json": {},
+    "config.yaml": {},
+    "generated_samples.json": {},
+    "model_arch.txt": {},
+    "selection_metrics.json": {},
+    "test_metrics.json": {},
+    "training_curve.png": {},
+    "training_screenshot.png": {},
+    "training_summary.json": {},
+    "wandb_run.json": {}
+  },
+  "generated_utc": "2026-12-02T00:35:38.660060+00:00",
+  "schema_version": 1
+}

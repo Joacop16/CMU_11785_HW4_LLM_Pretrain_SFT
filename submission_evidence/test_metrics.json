@@ -1,0 +1,11 @@
+{
+  "checkpoint_filename": "checkpoint-best-metric-model.pth",
+  "metrics": {
+    "ce_loss_char": 0.8523298049683542,
+    "ce_loss_token": 3.9029965003250124,
+    "perplexity_char": 2.3451039791107178,
+    "perplexity_token": 49.55070877075195
+  },
+  "run_name": "Run2",
+  "schema_version": 1
+}

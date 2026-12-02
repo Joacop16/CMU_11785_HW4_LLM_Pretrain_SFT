@@ -1,0 +1,6 @@
+{
+  "filename": "checkpoint-best-metric-model.pth",
+  "global_optimizer_steps": 15612,
+  "schema_version": 1,
+  "selected_epoch": 9
+}
