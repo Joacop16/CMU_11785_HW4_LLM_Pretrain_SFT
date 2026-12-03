@@ -5,8 +5,8 @@ data:
   download: true
   dev_limit: null
 # P1 Run2 (W&B run utfme6w3), best-metric checkpoint
-base_checkpoint: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts/Run2/checkpoints/checkpoint-best-metric-model.pth
-output_dir: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts_p2
+base_checkpoint: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts_P1/Run3/checkpoints/checkpoint-best-metric-model.pth
+output_dir: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts_P2
 runs:
   full: {name: webnlg-full-01, resume: false}
   lora: {name: webnlg-lora-01, resume: false}
@@ -18,7 +18,7 @@ model:                   # copied from P1 config (Run2)
   d_ff: 2048
   dropout: 0.1
   layer_drop_rate: 0.0
-  max_len: 256           # = P1 data.context_length
+  max_len: 512                   # = new P1 context_length
   num_classes: 50257     # GPT-2 vocab size
   weight_tying: true
   use_rope: true

@@ -43,6 +43,6 @@ echo "Start: $(date) on $(hostname)"
 nvidia-smi --query-gpu=name,memory.total --format=csv
 
 # Run the script, forwarding any extra sbatch arguments
-python P1_script.py "$@"
+python P1_train.py "$@"
 
 echo "End: $(date)"
