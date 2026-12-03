@@ -5,7 +5,7 @@ data:
   download: true
   dev_limit: null
 # P1 Run2 (W&B run utfme6w3), best-metric checkpoint
-base_checkpoint: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts_P1/Run3/checkpoints/checkpoint-best-metric-model.pth
+base_checkpoint: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts_P1/Run3_changing_context_length/checkpoints/checkpoint-best-metric-model.pth
 output_dir: /ix1/jmendoza-arenas/jop204/CMU_Intro_Deep_Learning_HWs/HW4/expts_P2
 runs:
   full: {name: webnlg-full-01, resume: false}
