@@ -33,7 +33,7 @@ rows = []
 for beam, rep, max_new in grid:
     config["generation"] = {"max_new_tokens": max_new, "beam_width": beam, "repeat_penalty": rep}
     preds = predictor.generate(dev)                       # generate with current settings
-    m = score_webnlg(dev, preds)                          # BLEU / ROUGE-L / Kaggle score on dev
+    m = score_webnlg(preds, dev)                          # BLEU / ROUGE-L / Kaggle score on dev
     rows.append({"beam": beam, "rep": rep, "max_new": max_new, **m})
     print(rows[-1], flush=True)
 
