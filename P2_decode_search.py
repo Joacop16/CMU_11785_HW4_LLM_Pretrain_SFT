@@ -33,7 +33,9 @@ rows = []
 for beam, rep, max_new in grid:
     config["generation"] = {"max_new_tokens": max_new, "beam_width": beam, "repeat_penalty": rep}
     preds = predictor.generate(dev)                       # generate with current settings
-    m = score_webnlg(preds, dev)                          # BLEU / ROUGE-L / Kaggle score on dev
+    refs = [r["references"] for r in dev]                    # one list of reference strings per input
+    m = score_webnlg(preds, refs)                            # BLEU / ROUGE-L / Kaggle score on dev
+    m = {k: v for k, v in m.items() if k != "settings"}      # drop the metric-settings dict from the table                               # BLEU / ROUGE-L / Kaggle score on dev
     rows.append({"beam": beam, "rep": rep, "max_new": max_new, **m})
     print(rows[-1], flush=True)
 
