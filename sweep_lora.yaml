@@ -1,0 +1,33 @@
+# W&B sweep for LoRA fine-tuning (runs P2_sweep.py with --mode=lora)
+program: P2_sweep.py
+method: bayes                       # Bayesian search over the space below
+metric:
+  name: dev/kaggle_score            # TODO: replace with the exact key your trainer logs each epoch
+  goal: maximize
+command:
+  - python
+  - ${program}
+  - --mode=lora
+  - ${args}                         # expands to --lr=... --rank=... etc.
+parameters:
+  lr:
+    distribution: log_uniform_values
+    min: 0.0003
+    max: 0.003
+  rank:
+    values: [16, 32, 64, 128]
+  alpha_ratio:                      # alpha = alpha_ratio * rank
+    values: [1, 2]
+  lora_dropout:
+    values: [0.0, 0.05, 0.1]
+  targets:
+    values: [qv, qkvo]
+  epochs:
+    values: [8, 10, 14]
+  weight_decay:
+    values: [0.0, 0.01, 0.05]
+  dev_limit:
+    value: 500                      # fast dev evals during the sweep
+early_terminate:
+  type: hyperband                   # kills weak runs early
+  min_iter: 3
