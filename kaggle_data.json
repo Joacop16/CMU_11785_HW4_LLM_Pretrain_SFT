@@ -1,0 +1,118 @@
+{
+  "kaggle_username": "joaquinpenuelaparra",
+  "authenticated_kaggle_username": "joaquinpenuelaparra",
+  "competitions": {
+    "hw-4-p-2-student-competition-fall26": 1,
+    "hw-4-p-2-student-slack-competition-fall-2026": 3
+  },
+  "total_submissions": 4,
+  "score_mode": "max",
+  "submissions": [
+    {
+      "competition": "hw-4-p-2-student-competition-fall26",
+      "competition_label": "main",
+      "submission_ref": "59408297",
+      "submitted_at": "2026-12-05 20:57:32.293000",
+      "status": "SubmissionStatus.COMPLETE",
+      "description": "HW4P2|WB=jpenuela-organization/HW4P2/bh9rwapm",
+      "public_score": 35.60371,
+      "private_score": 35.86589,
+      "score": 35.86589,
+      "score_source": "private",
+      "wandb_run_path": "jpenuela-organization/HW4P2/bh9rwapm"
+    },
+    {
+      "competition": "hw-4-p-2-student-slack-competition-fall-2026",
+      "competition_label": "slack",
+      "submission_ref": "59513086",
+      "submitted_at": "2026-12-07 22:50:29.830000",
+      "status": "SubmissionStatus.COMPLETE",
+      "description": "HW4P2|WB=jpenuela-organization/HW4P2/4gjisua5",
+      "public_score": 39.46668,
+      "private_score": null,
+      "score": 39.46668,
+      "score_source": "public",
+      "wandb_run_path": "jpenuela-organization/HW4P2/4gjisua5"
+    },
+    {
+      "competition": "hw-4-p-2-student-slack-competition-fall-2026",
+      "competition_label": "slack",
+      "submission_ref": "59511960",
+      "submitted_at": "2026-12-07 22:12:34.697000",
+      "status": "SubmissionStatus.COMPLETE",
+      "description": "HW4P2|WB=jpenuela-organization/HW4P2/4gjisua5",
+      "public_score": 39.46668,
+      "private_score": null,
+      "score": 39.46668,
+      "score_source": "public",
+      "wandb_run_path": "jpenuela-organization/HW4P2/4gjisua5"
+    },
+    {
+      "competition": "hw-4-p-2-student-slack-competition-fall-2026",
+      "competition_label": "slack",
+      "submission_ref": "59511513",
+      "submitted_at": "2026-12-07 21:57:28.953000",
+      "status": "SubmissionStatus.COMPLETE",
+      "description": "HW4P2|WB=jpenuela-organization/HW4P2/mumfurfx",
+      "public_score": 32.22036,
+      "private_score": null,
+      "score": 32.22036,
+      "score_source": "public",
+      "wandb_run_path": "jpenuela-organization/HW4P2/mumfurfx"
+    }
+  ],
+  "ranked_submissions": [
+    {
+      "competition": "hw-4-p-2-student-slack-competition-fall-2026",
+      "competition_label": "slack",
+      "submission_ref": "59513086",
+      "submitted_at": "2026-12-07 22:50:29.830000",
+      "status": "SubmissionStatus.COMPLETE",
+      "description": "HW4P2|WB=jpenuela-organization/HW4P2/4gjisua5",
+      "public_score": 39.46668,
+      "private_score": null,
+      "score": 39.46668,
+      "score_source": "public",
+      "wandb_run_path": "jpenuela-organization/HW4P2/4gjisua5"
+    },
+    {
+      "competition": "hw-4-p-2-student-slack-competition-fall-2026",
+      "competition_label": "slack",
+      "submission_ref": "59511960",
+      "submitted_at": "2026-12-07 22:12:34.697000",
+      "status": "SubmissionStatus.COMPLETE",
+      "description": "HW4P2|WB=jpenuela-organization/HW4P2/4gjisua5",
+      "public_score": 39.46668,
+      "private_score": null,
+      "score": 39.46668,
+      "score_source": "public",
+      "wandb_run_path": "jpenuela-organization/HW4P2/4gjisua5"
+    },
+    {
+      "competition": "hw-4-p-2-student-competition-fall26",
+      "competition_label": "main",
+      "submission_ref": "59408297",
+      "submitted_at": "2026-12-05 20:57:32.293000",
+      "status": "SubmissionStatus.COMPLETE",
+      "description": "HW4P2|WB=jpenuela-organization/HW4P2/bh9rwapm",
+      "public_score": 35.60371,
+      "private_score": 35.86589,
+      "score": 35.86589,
+      "score_source": "private",
+      "wandb_run_path": "jpenuela-organization/HW4P2/bh9rwapm"
+    },
+    {
+      "competition": "hw-4-p-2-student-slack-competition-fall-2026",
+      "competition_label": "slack",
+      "submission_ref": "59511513",
+      "submitted_at": "2026-12-07 21:57:28.953000",
+      "status": "SubmissionStatus.COMPLETE",
+      "description": "HW4P2|WB=jpenuela-organization/HW4P2/mumfurfx",
+      "public_score": 32.22036,
+      "private_score": null,
+      "score": 32.22036,
+      "score_source": "public",
+      "wandb_run_path": "jpenuela-organization/HW4P2/mumfurfx"
+    }
+  ]
+}

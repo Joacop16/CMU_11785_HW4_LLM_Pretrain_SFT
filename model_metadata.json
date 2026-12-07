@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "parameter_count": 44488273,
+  "model": {
+    "class_name": "DecoderOnlyTransformer",
+    "module": "hw4lib.model.transformers",
+    "repr": "DecoderOnlyTransformer(\n  (dec_layers): ModuleList(\n    (0-5): 6 x SelfAttentionDecoderLayer(\n      (self_attn): SelfAttentionLayer(\n        (mha): CausalSelfAttention(\n          (q_proj): LoRALinear(\n            (base): Linear(in_features=512, out_features=512, bias=False)\n            (dropout): Dropout(p=0.0, inplace=False)\n          )\n          (k_proj): Linear(in_features=512, out_features=256, bias=False)\n          (v_proj): LoRALinear(\n            (base): Linear(in_features=512, out_features=256, bias=False)\n            (dropout): Dropout(p=0.0, inplace=False)\n          )\n          (out_proj): Linear(in_features=512, out_features=512, bias=False)\n          (rope): RotaryPositionalEncoding()\n          (attention_dropout): Dropout(p=0.1008048784526766, inplace=False)\n        )\n        (norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)\n        (dropout): Dropout(p=0.1008048784526766, inplace=False)\n      )\n      (ffn): FeedForwardLayer(\n        (ffn): Sequential(\n          (0): Linear(in_features=512, out_features=2048, bias=True)\n          (1): GELU(approximate='none')\n          (2): Dropout(p=0.1008048784526766, inplace=False)\n          (3): Linear(in_features=2048, out_features=512, bias=True)\n        )\n        (norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)\n        (dropout): Dropout(p=0.1008048784526766, inplace=False)\n      )\n    )\n  )\n  (target_embedding): Embedding(50257, 512)\n  (positional_encoding): PositionalEncoding()\n  (final_linear): Linear(in_features=512, out_features=50257, bias=True)\n  (dropout): Dropout(p=0.1008048784526766, inplace=False)\n  (norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)\n)",
+    "trainable_parameters": 1376256,
+    "total_parameters": 44488273
+  },
+  "framework": {
+    "backend_name": "torch",
+    "torch_version": "2.7.0+cu126",
+    "cuda_available": true,
+    "cuda_version": "12.6"
+  }
+}

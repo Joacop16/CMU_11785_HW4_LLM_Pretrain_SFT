@@ -4,10 +4,10 @@ data:
   train_partition: train
   val_partition: val
   test_partition: test
-  context_length: 512            # was 256
-  stride: 512                    # keep stride equal to context length
-  batch_size: 32                 # was 64; halves memory at double length
-  max_train_windows_per_epoch: 100000   # was 200000; keeps tokens per epoch the sam
+  context_length: 512
+  stride: 512
+  batch_size: 32
+  max_train_windows_per_epoch: 100000
   num_workers: 1
 model:
   num_layers: 6
@@ -22,7 +22,7 @@ model:
   rope_base: 10000.0
 training:
   epochs: 10
-  gradient_accumulation_steps: 4 # was 2; effective batch stays 128
+  gradient_accumulation_steps: 4
   seed: 11785
   label_smoothing: 0.0
   use_wandb: true
