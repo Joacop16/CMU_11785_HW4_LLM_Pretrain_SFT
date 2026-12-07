@@ -1,7 +1,11 @@
-expts_P1/
-expts/
-expts_P2/
-expts_P1/
-expts/
-expts_P2/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+wandb/
 data/
+expts/
+*.pt
+*.pth
+*.npy
+*.zip
